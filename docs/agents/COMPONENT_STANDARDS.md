@@ -62,21 +62,17 @@ Rules:
 - Do not mix `outline` and `secondary` in one static tag group unless they intentionally encode different meanings.
 - Status chips must remain semantically tinted (state meaning), not converted to neutral variants.
 
-## 4) Toolbar Pattern (Search + Filters)
+## 4) Toolbar Pattern (Industry Tabs)
 
-- Collection toolbars are one compact island pill (`nav-glass`, icon segments `size-11` mobile / `size-10` desktop) holding only search and filter. It never spans the full width.
-- The island sits in its own row directly below the section heading, aligned to the trailing edge, so it can never overlap the title. The row is `position: sticky` under the fixed header.
-- Search is the first island segment and expands in place (`width` transition), auto-focuses, stays open while it has a query, and collapses on blur when empty. Its ✕ clears the query; Escape only dismisses focus (the query is kept), mirroring how Escape closes the filter panel without resetting filters.
-- Filters are one inline panel for every breakpoint (no drawer, popover or dropdown menus); it floats over the content directly below the island (absolutely positioned, animating only opacity and transform) so opening or closing it never reflows or moves the page. Chip groups are laid out with `flex-wrap`, and changes apply instantly (no draft or Apply step).
-- The filter icon shows a count badge when filters are active. Reset lives inside the filter panel (top-right, on the first group's caption row) and is disabled when no filters are active; the search field has its own ✕.
-- The sticky `top` offset transitions (~240ms, same easing as the header slide) so the toolbar never snaps when the header hides, e.g. on touch text-field focus.
-- Search and the filter panel share one set of rules: an outside press, a user scroll (>64px, excluding the automatic scroll to results) or Escape dismisses them, and opening one dismisses the other, so only one transient layer is ever active.
-- Never leave a focused text input inside a `position: sticky` element: iOS Safari scrolls toward the element's in-flow position and keeps re-scrolling while typing. While the search field is focused, a *stuck* toolbar swaps to `position: fixed` at the same coordinates (with a spacer holding its flow space) and goes back to sticky as soon as its in-flow position is below the stuck offset, so it never sits over the section title; the results container holds its `min-height` so a shrinking list cannot pull the page.
-- Filtering is local and instant: no debounce and no skeleton flash.
-- A shrinking result list must never snap the scroll position: the results container holds its height while the panel or search is active (released on close), and after a filter change the page scrolls once, smoothly, to the results top if the user is below it. The scroll lands the results just below the toolbar's current stuck position (measured from `[data-filter-toolbar]`, so it works with the header shown or hidden). That scroll is excluded from the panel's close-on-scroll rule and does not toggle the floating header (`<html data-header-scroll-lock>`, honoured by `useHeaderVisibility`), and the section keeps `min-h-dvh` so a short list cannot clamp the scroll on release.
-- When paired with an auto-hiding header:
-  - header visible → toolbar offset sits below header;
-  - header hidden → toolbar snaps to device top safe-area (`env(safe-area-inset-top)`).
+- The `/projects` toolbar is a single-select segmented pill group (`IndustryTabs`: All, Healthcare, Safety, Finance, Tourism, Tech) directly above the grid. Industry is the only filter; no search, Focus or Status filtering.
+- Quiet style: no track fill, no solid/white pill, no selected chip. Selected is separated by colour alone: `text-foreground` vs muted for the rest (header: `text-foreground/60`).
+- Hover is one chip shared by the header nav and these tabs (`createProximityHover` + `ProximityChip` in `components/ui/proximityHover.tsx`; items marked `data-proximity`, row container `relative`). It always matches the hovered item's exact box (same height, `rounded-full`, `bg-foreground/8`) and travels to the next item with lag: leading edge 420ms, trailing edge 640ms (same `smoothOut` curve), so it reads as one piece being slid over. No lift, scale or shadow change while travelling. First entry places it instantly; leaving fades it out (200ms). Hovered text brightens via `--p`. Mouse pointers only; no transition under reduced motion. Press = `scale(0.96)`. No icon pop or other decorative motion.
+- Each tab has its industry icon (from `projectTaxonomy`, `All` uses `LayoutGrid`), always shown. Below `sm`, every item is icon-only and the same fixed size (`size-11`, label kept as `max-sm:sr-only` text and `title`; never combine `relative` with `sr-only`/`not-sr-only`, since that resets position and hides the label under the pill); labels appear from `sm` up. Selecting never changes any item's width, so nothing reflows. The header nav follows the same rule.
+- The header nav shares this selected/hover standard (colour-only selected + proximity hover) so both read as one system.
+- It is static (never sticky) so it cannot overlap the floating header, and it never collapses into a dropdown.
+- On narrow viewports the track scrolls horizontally on one row with a hidden scrollbar; never convert to a native select. Edges that still hide tabs fade out via a wide (~2.75rem) mask (only the side with overflow), and a selected tab scrolls to center.
+- Liquid glass (`nav-glass`) is reserved for layers floating over scrolling content (header, `BackToTop`). The in-flow tabs have no surface at all (just chips on the page): nothing scrolls beneath them, so glass would add no hierarchy.
+- `BackToTop` is a subtle circular `nav-glass` button (bottom-right, `size-11`) shown after scrolling ~600px.
 
 ## 5) Motion + Feedback Baseline
 

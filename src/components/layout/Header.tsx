@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { getActiveNavHref, headerNavItems } from '@/data/navigation';
 import { MOTION_DURATION, MOTION_EASING } from '@/lib/motion';
+import { ProximityChip, createProximityHover } from '@/components/ui/proximityHover';
 import { useHeaderVisibility } from './useHeaderVisibility';
 
 const HIDDEN_OFFSET_PX = -80;
@@ -15,6 +16,7 @@ export default function Header() {
   const shouldReduceMotion = useReducedMotion();
   const scrollVisible = useHeaderVisibility(pathname);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
+  const navHoverHandlers = createProximityHover();
 
   const activeHref = getActiveNavHref(pathname);
   const visible = scrollVisible || keyboardFocused;
@@ -72,7 +74,12 @@ export default function Header() {
           <span aria-hidden="true">Lyam Tang</span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-0.5 min-[360px]:gap-1">
+        <nav
+          aria-label="Primary"
+          {...navHoverHandlers}
+          className="relative flex items-center gap-0.5 min-[360px]:gap-1"
+        >
+          <ProximityChip />
           {headerNavItems.map((link) => {
             const isActive = activeHref === link.href;
             const Icon = link.icon;
@@ -82,28 +89,15 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`group relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm font-medium whitespace-nowrap min-[360px]:px-3 transition-[color,transform] duration-150 [touch-action:manipulation] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground active:scale-[0.97] sm:px-4 ${
-                  isActive ? 'text-foreground' : 'text-foreground/70 hover:text-foreground'
+                data-proximity=""
+                className={`relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm font-medium whitespace-nowrap min-[360px]:px-3 transition-[color,transform] duration-150 motion-reduce:transition-none [touch-action:manipulation] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground active:scale-[0.96] sm:px-4 ${
+                  isActive
+                    ? 'text-foreground'
+                    : 'text-[color-mix(in_oklab,color-mix(in_oklab,var(--foreground)_60%,transparent),var(--foreground)_calc(var(--p,0)*100%))]'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className={isActive ? '' : 'sr-only sm:not-sr-only'}>{link.name}</span>
-
-                {!isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-2.5 bottom-1.5 h-0.5 origin-center min-[360px]:inset-x-3 scale-x-0 rounded-full bg-foreground/35 transition-transform duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-x-100 group-hover:duration-[180ms] motion-reduce:scale-x-100 motion-reduce:opacity-0 motion-reduce:transition-opacity motion-reduce:group-hover:opacity-100 sm:inset-x-4"
-                  />
-                )}
-
-                {isActive && (
-                  <motion.span
-                    aria-hidden="true"
-                    layoutId="nav-active-line"
-                    transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                    className="pointer-events-none absolute inset-x-2.5 bottom-1.5 min-[360px]:inset-x-3 h-0.5 rounded-full bg-foreground sm:inset-x-4"
-                  />
-                )}
+                <Icon className="relative h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="relative max-sm:sr-only">{link.name}</span>
               </Link>
             );
           })}

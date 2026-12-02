@@ -1,19 +1,6 @@
-import type { Project, ProjectFocus, ProjectIndustry, ProjectStatus } from '@/data/types';
-import { FOCUS_BY_VALUE, INDUSTRY_BY_VALUE } from '@/lib/projectTaxonomy';
+import type { Project, ProjectIndustry, ProjectStatus } from '@/data/types';
 
-export interface ProjectFilterState {
-  query: string;
-  industries: ProjectIndustry[];
-  focuses: ProjectFocus[];
-  status: ProjectStatus | 'all';
-}
-
-export const DEFAULT_FILTERS: ProjectFilterState = {
-  query: '',
-  industries: [],
-  focuses: [],
-  status: 'all',
-};
+export type IndustryFilter = ProjectIndustry | 'all';
 
 const STATUS_ORDER: ProjectStatus[] = ['in_progress', 'completed'];
 
@@ -26,10 +13,6 @@ export function formatStatusLabel(status: ProjectStatus): string {
     default:
       return status;
   }
-}
-
-export function getActiveFilterCount(filters: ProjectFilterState): number {
-  return filters.industries.length + filters.focuses.length + (filters.status === 'all' ? 0 : 1);
 }
 
 function getStatusRank(status: ProjectStatus): number {
@@ -53,30 +36,8 @@ function sortProjects(projects: Project[]): Project[] {
   });
 }
 
-export function filterProjects(projects: Project[], filters: ProjectFilterState): Project[] {
-  const q = filters.query.trim().toLowerCase();
-
-  const filtered = projects.filter((project) => {
-    const matchesQuery =
-      q.length === 0 ||
-      project.title.toLowerCase().includes(q) ||
-      project.shortDescription.toLowerCase().includes(q) ||
-      project.longDescription.toLowerCase().includes(q) ||
-      project.tech.some((tech) => tech.toLowerCase().includes(q)) ||
-      INDUSTRY_BY_VALUE[project.industry].label.toLowerCase().includes(q) ||
-      project.focus.some((focus) => FOCUS_BY_VALUE[focus].label.toLowerCase().includes(q));
-
-    const matchesIndustry =
-      filters.industries.length === 0 || filters.industries.includes(project.industry);
-
-    const matchesFocus =
-      filters.focuses.length === 0 ||
-      filters.focuses.some((focus) => project.focus.includes(focus));
-
-    const matchesStatus = filters.status === 'all' || project.status === filters.status;
-
-    return matchesQuery && matchesIndustry && matchesFocus && matchesStatus;
-  });
-
-  return sortProjects(filtered);
+export function filterProjects(projects: Project[], industry: IndustryFilter): Project[] {
+  return sortProjects(
+    industry === 'all' ? projects : projects.filter((project) => project.industry === industry),
+  );
 }
