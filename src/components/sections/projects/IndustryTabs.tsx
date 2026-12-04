@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { LayoutGrid, type LucideIcon } from 'lucide-react';
 import { INDUSTRY_OPTIONS } from '@/lib/projectTaxonomy';
 import type { IndustryFilter } from '@/lib/projectFilters';
@@ -88,6 +88,14 @@ export function IndustryTabs({ value, onChange }: IndustryTabsProps) {
             >
               <Icon className="relative size-4" aria-hidden="true" />
               <span className="relative max-sm:sr-only">{tab.label}</span>
+              {active && (
+                <motion.span
+                  aria-hidden="true"
+                  layoutId="industry-tab-line"
+                  transition={reduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.35, bounce: 0 }}
+                  className="pointer-events-none absolute inset-x-0 bottom-1 mx-auto h-0.5 w-4 rounded-full bg-foreground sm:inset-x-4 sm:mx-0 sm:w-auto"
+                />
+              )}
             </button>
           );
         })}
