@@ -98,6 +98,14 @@ export default function Header() {
               >
                 <Icon className="relative h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="relative max-sm:sr-only">{link.name}</span>
+                {isActive && (
+                  <motion.span
+                    aria-hidden="true"
+                    layoutId="nav-active-line"
+                    transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.35, bounce: 0 }}
+                    className="pointer-events-none absolute inset-x-0 bottom-1 mx-auto h-0.5 w-4 rounded-full bg-foreground sm:inset-x-4 sm:mx-0 sm:w-auto"
+                  />
+                )}
               </Link>
             );
           })}
